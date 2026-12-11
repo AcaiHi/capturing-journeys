@@ -1,0 +1,43 @@
+{
+  "skill": "capturing-journeys",
+  "version": "v2.0.0",
+  "evaluated_at": "2026-12-11",
+  "evidence_sources": [
+    "Historical session harvest across Claude Code and Antigravity transcripts",
+    "Production manual audit (89 screens, 65 annotated PNGs)",
+    "Cross-platform GitHub Actions CI (ubuntu-latest, windows-latest, 4-platform cross-compile)",
+    "Go micro-benchmarks (Intel Core i7-14700F, Windows amd64, Go 1.24)"
+  ],
+  "hypotheses": [
+    {
+      "id": "J1",
+      "action": "Fix + Guard",
+      "title": "Enforce manifest.json schema and real source entry file validation",
+      "eval_type": "Regression & Edge Tests + Baseline vs. Treatment",
+      "baseline": "89/89 screens in a production manual had route URLs in entry and kind='static'; stale.py silently stored inputs.files={} with exit code 0.",
+      "candidate": "journey-ctl validate (and automatic checks in record/check) exits non-zero and reports every invalid kind, missing source entry file, missing prerequisite, and out-of-bounds marker box.",
+      "verification": "internal/manifest/manifest_test.go (TestValidateRejectsBrokenManifestAndCatchesBounds, TestValidatePrerequisiteFlowWithinChapter) PASS",
+      "decision": "Ship"
+    },
+    {
+      "id": "J2",
+      "action": "Fix + Extract",
+      "title": "Backport keepHover, writeMarks, viewport bounds checks, and smart grayscale-stddev annotation",
+      "eval_type": "Regression & Edge Tests",
+      "baseline": "settle() cleared hover tooltips, markers outside viewport passed silently, multiline VIEWPORT configs fell back to scale=1, and top-left badges overlapped UI text.",
+      "candidate": "_shoot.ts supports keepHover, writeMarks(), viewport metadata, and out-of-bounds errors; journey-ctl annotate uses embedded gofont/gobold, outward margin, and 7-candidate grayscale-stddev placement.",
+      "verification": "internal/imaging/imaging_test.go (TestParseViewportWidthMultiline, TestSmartBadgeAvoidanceAndNoOverlap, TestAnnotateEndToEndWithViewportAndCustomStyle) PASS",
+      "decision": "Ship"
+    },
+    {
+      "id": "J3",
+      "action": "Extract + Propose",
+      "title": "Consolidate build.py and stale.py into single cross-platform Go CLI (journey-ctl)",
+      "eval_type": "A/B Comparison + Cross-Platform CI + Benchmarks",
+      "baseline": "Two Python scripts requiring Python 3.9+, Pillow, and OS fonts; broken Windows junctions missed by Path.exists(); POSIX symlinks failed git check-ignore; 0 unit tests.",
+      "candidate": "Single 3.77 MB Go binary with 78.7% statement coverage (-race green on Ubuntu and Windows), broken junction repair via os.Lstat, POSIX-safe git check-ignore, and 1.17 ms / 0 allocs PNG diff.",
+      "verification": "go test -race -cover ./... (78.7% total) + BenchmarkComparePNG1280 (1.17 ms/op, 0 B/op, 0 allocs/op) + BenchmarkAnnotatePNG2560 (22.16 ms/op) + BenchmarkComputeInputsGraph (43.10 ms/op)",
+      "decision": "Ship"
+    }
+  ]
+}

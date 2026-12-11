@@ -1,0 +1,104 @@
+title: "capturing-journeys Architecture and Maintenance Pipeline"
+theme: clean
+lang: en
+legend: true
+
+phases:
+  - id: phase_sync
+    title: "Phase 1: Workspace Sync and Story Definition"
+    subtitle: "Link workspace, scaffold files, and validate manifest"
+    color: blue
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: sync_ws
+        label: "Sync workspace link and skeleton"
+        sub: "journey-ctl sync (link & docs/ui-inventory)"
+      - type: step
+        id: plan_story
+        label: "Author user story and manifest"
+        sub: "USER_STORY.md, facts.json, and manifest.json"
+        note:
+          side: right
+          text: "journey-ctl validate\nblocks URL entries and bad kinds"
+      - type: decision
+        id: val_check
+        label: "Manifest schema and entries valid?"
+        pass_guard: "[Yes]"
+        branch_guard: "[No]"
+        goto: plan_story
+        rail: left
+        rail_label: "Fix entry or kind"
+        rail_color: amber
+
+  - id: phase_capture
+    title: "Phase 2: Playwright Capture Bridge and Verification"
+    subtitle: "Minimal TypeScript bridge emitting PNG and meta"
+    color: teal
+    nodes:
+      - type: step
+        id: run_pw
+        label: "Run Playwright screenshot specs"
+        sub: "shoot() writes PNG, textHash, viewport, and boxes"
+        note:
+          side: right
+          text: "Supports keepHover & writeMarks\nguards marker viewport bounds"
+      - type: decision
+        id: verify_shot
+        label: "Pass 3x stability and bounds check?"
+        pass_guard: "[Yes]"
+        branch_guard: "[No]"
+        goto: run_pw
+        rail: left
+        rail_label: "Add wait or scroll"
+        rail_color: amber
+
+  - id: phase_core
+    title: "Phase 3: Go Core Tracking, Diffing, and Annotation"
+    subtitle: "Single zero-dependency binary (no Python or Pillow)"
+    color: purple
+    nodes:
+      - type: fork
+        id: go_pipeline
+        label: "Run Go core post-processing"
+        branches:
+          - label: "Graph Hash"
+            nodes:
+              - type: step
+                id: do_record
+                label: "Record bidirectional import hashes"
+                sub: "journey-ctl record"
+                color: blue
+          - label: "Smart Annotate"
+            nodes:
+              - type: step
+                id: do_annotate
+                label: "Render smart-placed badge PNGs"
+                sub: "journey-ctl annotate"
+                color: teal
+          - label: "Inventory"
+            nodes:
+              - type: step
+                id: do_inventory
+                label: "Generate structured inventory.md"
+                sub: "journey-ctl inventory"
+                color: purple
+      - type: step
+        id: run_check
+        label: "Run staleness check and volatile report"
+        sub: "journey-ctl check (import graph, facts, env)"
+        note:
+          side: left
+          text: "Lists affected chapters & volatile\nnever overwrites baselines silently"
+      - type: decision
+        id: stale_gate
+        label: "Stale screenshots detected on change?"
+        pass_guard: "[No]"
+        branch_guard: "[Yes]"
+        goto: run_pw
+        rail: right
+        rail_label: "backup, partial re-shoot, compare"
+        rail_color: amber
+      - type: end
+        id: finish

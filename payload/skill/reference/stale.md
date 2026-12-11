@@ -77,9 +77,9 @@
 路徑別名（例如 `@/` 對應 `src/`）從 `tsconfig.json` 的 `paths` 讀；讀不到時用 `--alias @=src` 指定。
 沒有 `entry` 的圖只會因為事實與環境變動而被列出，`check` 會提醒補上。
 
-## stale.py 子命令
+## journey-ctl 子命令
 
-在工作區根目錄執行：`python .claude/skills/capturing-journeys/scripts/stale.py <子命令>`
+在工作區根目錄執行：`journey-ctl <子命令>`（完整路徑見 `SKILL.md`，單一 Go 執行檔、零 Python / Pillow 依賴）
 
 | 子命令 | 作用 |
 |---|---|
@@ -93,7 +93,7 @@
 | `compare` | 比較 `.before/` 與目前的 PNG，依差異比例由大到小列出 |
 | `annotate` | 依 manifest 的 `boxes` 產生 `screens/<id>.annotated.png` |
 
-常用選項：`--ui docs/ui-inventory`（預設）、`--root .`（原始碼根）、`--alias @=src`、`--chapter <n>`。
+- `stale.py` 子命令皆已整合為 `journey-ctl` 單一執行檔；常用選項：`--ui docs/ui-inventory`（預設）、`--root .`（原始碼根）、`--alias @=src`、`--chapter <n>`、`--ids a,b`、`--refresh-env`。
 
 ## 判讀 check 的輸出
 

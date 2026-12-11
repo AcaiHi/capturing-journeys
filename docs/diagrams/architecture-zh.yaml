@@ -1,0 +1,104 @@
+title: "capturing-journeys 雙層架構與拍攝維護管線"
+theme: clean
+lang: zh
+legend: true
+
+phases:
+  - id: phase_sync
+    title: "階段一：工作區連結與故事規劃"
+    subtitle: "安裝連結、骨架與 manifest 靜態驗證"
+    color: blue
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: sync_ws
+        label: "執行工作區同步安裝"
+        sub: "journey-ctl sync（連結、骨架與規則區塊）"
+      - type: step
+        id: plan_story
+        label: "建立使用故事與截圖清單"
+        sub: "USER_STORY.md、facts.json 與 manifest.json"
+        note:
+          side: right
+          text: "journey-ctl validate\n攔截 URL 誤填與非法 kind"
+      - type: decision
+        id: val_check
+        label: "驗證 manifest 結構與路徑？"
+        pass_guard: "[是]"
+        branch_guard: "[否]"
+        goto: plan_story
+        rail: left
+        rail_label: "修正 entry 或 kind"
+        rail_color: amber
+
+  - id: phase_capture
+    title: "階段二：Playwright 拍攝橋接與驗收"
+    subtitle: "最小 TypeScript 驅動層產出 PNG 與 meta"
+    color: teal
+    nodes:
+      - type: step
+        id: run_pw
+        label: "執行 Playwright 畫面拍攝"
+        sub: "shoot() 寫入 PNG、textHash、viewport 與 boxes"
+        note:
+          side: right
+          text: "支援 keepHover、writeMarks\n自動檢查標註框視窗越界"
+      - type: decision
+        id: verify_shot
+        label: "通過三連跑與視窗越界檢查？"
+        pass_guard: "[是]"
+        branch_guard: "[否]"
+        goto: run_pw
+        rail: left
+        rail_label: "補等待或調整捲動"
+        rail_color: amber
+
+  - id: phase_core
+    title: "階段三：Go 核心登錄、過時偵測與標註"
+    subtitle: "單檔零依賴執行檔（無 Python / Pillow）"
+    color: purple
+    nodes:
+      - type: fork
+        id: go_pipeline
+        label: "執行 Go 核心後處理"
+        branches:
+          - label: "依賴登錄"
+            nodes:
+              - type: step
+                id: do_record
+                label: "計算雙向 import 圖雜湊"
+                sub: "journey-ctl record"
+                color: blue
+          - label: "智慧標註"
+            nodes:
+              - type: step
+                id: do_annotate
+                label: "繪製灰階避讓標註圖"
+                sub: "journey-ctl annotate"
+                color: teal
+          - label: "清單生成"
+            nodes:
+              - type: step
+                id: do_inventory
+                label: "產生結構化畫面清單"
+                sub: "journey-ctl inventory"
+                color: purple
+      - type: step
+        id: run_check
+        label: "執行過時偵測與 volatile 提示"
+        sub: "journey-ctl check（import 圖、facts 與 env）"
+        note:
+          side: left
+          text: "僅標出受影響章節與 volatile\n不自動覆蓋舊截圖"
+      - type: decision
+        id: stale_gate
+        label: "改版後偵測到過時截圖？"
+        pass_guard: "[否]"
+        branch_guard: "[是]"
+        goto: run_pw
+        rail: right
+        rail_label: "backup 後局部重拍並 compare"
+        rail_color: amber
+      - type: end
+        id: finish

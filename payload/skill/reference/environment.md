@@ -39,7 +39,7 @@ mock 與真實系統的差異是最常見的錯誤來源，所以：
 ```
 
 - spec 與 mock 都從這裡取值，不在 spec 裡寫死。
-- 改人名、日期時，只改這一處；`stale.py check` 會找出所有 `needs` 這個 key 的圖。
+- 改人名、日期時，只改這一處；`journey-ctl check` 會找出所有 `needs` 這個 key 的圖。
 - 每張圖在 manifest 的 `needs` 列出用到的 key。
 
 ## 檢查點
@@ -48,7 +48,7 @@ mock 與真實系統的差異是最常見的錯誤來源，所以：
 
 - 每章宣告從哪個檢查點開始；章與章之間不傳遞狀態，各章從自己的檢查點出發，所以重拍第 5 章不會受第 3 章影響。
 - 章內可以有順序（先新增、再編輯），用同一個 test 或 `test.describe.serial` 處理。
-- `manifest.json` 的 `checkpoints` 宣告每個檢查點提供哪些前提（`provides`）；`stale.py check` 用它核對圖的 `needs`。
+- `manifest.json` 的 `checkpoints` 宣告每個檢查點提供哪些前提（`provides`）；`journey-ctl check` 用它核對圖的 `needs`。
 - 有狀態 mock：`_story.ts` 的 `stateAt('C2')` 回傳該檢查點的資料。
 - 真實系統：在章首執行還原腳本。例如把還原寫成一個指令（種子腳本，或還原資料庫快照 / docker volume），在該章 spec 的 `test.beforeAll` 呼叫：
 

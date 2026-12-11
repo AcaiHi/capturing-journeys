@@ -21,7 +21,7 @@
 
 - 合併各子代理的成果：圖、`<id>.meta.json`、manifest 草稿。
 - 至少抽看每個子代理的圖，**所有有警告與 volatile 的圖都要看**。
-- 執行 `stale.py dups`、連跑 3 次、`record`、`inventory`。
+- 執行 `journey-ctl merge`、`validate`、`dups`、連跑 3 次、`record`、`inventory`。
 - 子代理的 spec 若各自重複寫了同樣的 mock 設定，整併回共用 mock。
 - 子代理專用的資料（例如只有某一章才用到的 `/api/nurses`）先留在它自己 spec 的 `overrides`，因為它不能改共用的 `_story.ts`；全部收回後，由主代理決定哪些要搬進 `_story.ts` 的 `stateAt(...).api`。
 

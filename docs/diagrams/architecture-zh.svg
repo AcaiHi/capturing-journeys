@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="932" height="840" viewBox="0 0 932 840">
+<rect x="0" y="0" width="932" height="840" fill="#FFFFFF"/>
+<title>capturing-journeys 雙層架構與拍攝維護管線</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="924" height="243.7" fill="#EFF6FF"/>
+<rect x="4" y="249.7" width="924" height="156" fill="#F0FDFA"/>
+<rect x="4" y="407.7" width="924" height="396" fill="#EFF6FF"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="243.7" fill="#2563EB"/>
+<rect x="4" y="249.7" width="4" height="156" fill="#0D9488"/>
+<rect x="4" y="407.7" width="4" height="396" fill="#2563EB"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="248.7" x2="928" y2="248.7"/>
+<line x1="4" y1="406.7" x2="928" y2="406.7"/>
+<line x1="4" y1="804.7" x2="928" y2="804.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M469 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 102 V133.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 187.7 V199.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 229.7 V261.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 285.7 V291.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 345.7 V357.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 387.7 V507.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M181 518.7 V550.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M181 604.7 V620.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 518.7 V550.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 604.7 V620.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M757 518.7 V550.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M757 604.7 V620.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 631.7 V643.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 697.7 V709.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 739.7 V761.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="469,54 465.5,47 472.5,47" fill="#334155"/>
+<polygon points="469,139.7 465.5,132.7 472.5,132.7" fill="#334155"/>
+<polygon points="469,205.7 465.5,198.7 472.5,198.7" fill="#334155"/>
+<polygon points="469,267.7 465.5,260.7 472.5,260.7" fill="#334155"/>
+<polygon points="469,297.7 465.5,290.7 472.5,290.7" fill="#334155"/>
+<polygon points="469,363.7 465.5,356.7 472.5,356.7" fill="#334155"/>
+<polygon points="469,513.7 465.5,506.7 472.5,506.7" fill="#334155"/>
+<polygon points="181,556.7 177.5,549.7 184.5,549.7" fill="#334155"/>
+<polygon points="181,626.7 177.5,619.7 184.5,619.7" fill="#334155"/>
+<polygon points="469,556.7 465.5,549.7 472.5,549.7" fill="#334155"/>
+<polygon points="469,626.7 465.5,619.7 472.5,619.7" fill="#334155"/>
+<polygon points="757,556.7 753.5,549.7 760.5,549.7" fill="#334155"/>
+<polygon points="757,626.7 753.5,619.7 760.5,619.7" fill="#334155"/>
+<polygon points="469,649.7 465.5,642.7 472.5,642.7" fill="#334155"/>
+<polygon points="469,715.7 465.5,708.7 472.5,708.7" fill="#334155"/>
+<polygon points="469,767.7 465.5,760.7 472.5,760.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M455 217.7 H32 Q24 217.7 24 209.7 V131.7 Q24 123.7 32 123.7 H462.5" stroke="#D97706" stroke-width="1.8" fill="none"/>
+<polygon points="469,123.7 461.5,119.9 461.5,127.5" fill="#D97706"/>
+<path d="M455 375.7 H32 Q24 375.7 24 367.7 V284.7 Q24 276.7 32 276.7 H451.5" stroke="#D97706" stroke-width="1.8" fill="none"/>
+<polygon points="458,276.7 450.5,272.9 450.5,280.5" fill="#D97706"/>
+<path d="M483 727.7 H900 Q908 727.7 908 719.7 V284.7 Q908 276.7 900 276.7 H486.5" stroke="#D97706" stroke-width="1.8" fill="none"/>
+<polygon points="480,276.7 487.5,272.9 487.5,280.5" fill="#D97706"/>
+
+<!-- UML nodes -->
+<circle cx="469" cy="29" r="7" fill="#0F172A"/>
+<rect x="340" y="54" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="340" y="139.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<polygon points="469,205.7 483,217.7 469,229.7 455,217.7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="340" y="297.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="469,363.7 483,375.7 469,387.7 455,375.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="52" y="556.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="340" y="556.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="628" y="556.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="153" y="513.7" width="632" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="153" y="626.7" width="632" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="340" y="649.7" width="258" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<polygon points="469,715.7 483,727.7 469,739.7 455,727.7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<circle cx="469" cy="776.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="469" cy="776.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="469,267.7 480,276.7 469,285.7 458,276.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="469" y="74" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行工作區同步安裝</text>
+<text x="469" y="90" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">journey-ctl sync（連結、骨架與規則區塊）</text>
+<text x="469" y="159.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">建立使用故事與截圖清單</text>
+<text x="469" y="175.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">USER_STORY.md、facts.json 與 manifest.json</text>
+<text x="469" y="317.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行 Playwright 畫面拍攝</text>
+<text x="469" y="333.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">shoot() 寫入 PNG、textHash、viewport 與 boxes</text>
+<text x="181" y="576.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">計算雙向 import 圖雜湊</text>
+<text x="181" y="592.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">journey-ctl record</text>
+<text x="469" y="576.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">繪製灰階避讓標註圖</text>
+<text x="469" y="592.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">journey-ctl annotate</text>
+<text x="757" y="576.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">產生結構化畫面清單</text>
+<text x="757" y="592.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">journey-ctl inventory</text>
+<text x="469" y="669.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行過時偵測與 volatile 提示</text>
+<text x="469" y="685.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">journey-ctl check（import 圖、facts 與 env）</text>
+
+<!-- Guard and branch labels -->
+<text x="491" y="221.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">驗證 manifest 結構與路徑？</text>
+<text x="449" y="211.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[否]</text>
+<text x="476" y="242.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[是]</text>
+<text x="491" y="379.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">通過三連跑與視窗越界檢查？</text>
+<text x="449" y="369.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[否]</text>
+<text x="476" y="400.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[是]</text>
+<text x="479" y="506.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" font-weight="bold" fill="#2563EB">執行 Go 核心後處理</text>
+<rect x="155.05" y="525.7" width="51.9" height="16" rx="3" fill="#EFF6FF"/>
+<text x="181" y="537.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">依賴登錄</text>
+<rect x="443.05" y="525.7" width="51.9" height="16" rx="3" fill="#EFF6FF"/>
+<text x="469" y="537.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">智慧標註</text>
+<rect x="731.05" y="525.7" width="51.9" height="16" rx="3" fill="#EFF6FF"/>
+<text x="757" y="537.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">清單生成</text>
+<text x="447" y="731.2" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">改版後偵測到過時截圖？</text>
+<text x="489" y="721.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[是]</text>
+<text x="462" y="752.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[否]</text>
+<text x="241.5" y="230.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#D97706">修正 entry 或 kind</text>
+<text x="241.5" y="388.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#D97706">補等待或調整捲動</text>
+<text x="693.5" y="740.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#D97706">backup 後局部重拍並 compare</text>
+
+<!-- Phase headers -->
+<text x="42" y="26" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#2563EB">階段一：工作區連結與故事規劃</text>
+<text x="42" y="41" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">安裝連結、骨架與 manifest 靜態驗證</text>
+<text x="42" y="297.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#0D9488">階段二：Playwright 拍攝橋接與驗收</text>
+<text x="42" y="312.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">最小 TypeScript 驅動層產出 PNG 與 meta</text>
+<text x="42" y="429.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#2563EB">階段三：Go 核心登錄、過時偵測與標註</text>
+<text x="42" y="444.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">單檔零依賴執行檔（無 Python / Pillow）</text>
+
+<!-- Callout notes -->
+<path d="M606 163.7 Q632 145.7 658 157.7" stroke="#2563EB" stroke-width="1" fill="none"/>
+<circle cx="606" cy="163.7" r="3.2" fill="#2563EB"/>
+<text x="664" y="160.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">journey-ctl validate</text>
+<text x="664" y="173.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">攔截 URL 誤填與非法 kind</text>
+<path d="M606 321.7 Q632 303.7 658 315.7" stroke="#0D9488" stroke-width="1" fill="none"/>
+<circle cx="606" cy="321.7" r="3.2" fill="#0D9488"/>
+<text x="664" y="318.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">支援 keepHover、writeMarks</text>
+<text x="664" y="331.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">自動檢查標註框視窗越界</text>
+<path d="M332 673.7 Q306 655.7 280 667.7" stroke="#2563EB" stroke-width="1" fill="none"/>
+<circle cx="332" cy="673.7" r="3.2" fill="#2563EB"/>
+<text x="274" y="670.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">僅標出受影響章節與 volatile</text>
+<text x="274" y="683.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">不自動覆蓋舊截圖</text>
+
+<!-- Legend -->
+<circle cx="224.33" cy="823.7" r="5" fill="#0F172A"/>
+<circle cx="241.33" cy="823.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="241.33" cy="823.7" r="3.5" fill="#0F172A"/>
+<text x="255.33" y="827.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">初始／終止</text>
+<rect x="325.2" y="816.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="355.2" y="827.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">活動節點</text>
+<polygon points="424.1,816.7 433.1,823.7 424.1,830.7 415.1,823.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="439.1" y="827.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">決策／匯合</text>
+<rect x="508.98" y="821.45" width="24" height="4.5" rx="2" fill="#0F172A"/>
+<line x1="514.98" y1="825.95" x2="514.98" y2="830.7" stroke="#0F172A" stroke-width="1.1"/>
+<line x1="526.98" y1="825.95" x2="526.98" y2="830.7" stroke="#0F172A" stroke-width="1.1"/>
+<text x="538.98" y="827.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">平行分叉／匯合</text>
+<line x1="628.8" y1="823.7" x2="650.3" y2="823.7" stroke="#D97706" stroke-width="1.8"/>
+<polygon points="656.8,823.7 649.3,819.9 649.3,827.5" fill="#D97706"/>
+<text x="662.8" y="827.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">主迴圈折返</text>
+</svg>
