@@ -85,7 +85,7 @@ func TestSyncIdempotentBrokenLinkMonorepoAndPortDetection(t *testing.T) {
 	}
 
 	// Add .gitignore rule and re-run -> idempotent + ignore ok.
-	_ = os.WriteFile(filepath.Join(repoRoot, ".gitignore"), []byte("frontend/.claude/skills/capturing-journeys/\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(repoRoot, ".gitignore"), []byte("frontend/.claude/skills/capturing-journeys\n"), 0o644)
 	out.Reset()
 	if err := Run(Options{Workspace: ws, Payload: payload, Out: &out}); err != nil {
 		t.Fatalf("second sync failed: %v", err)
