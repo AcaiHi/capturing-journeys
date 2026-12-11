@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+bin/
+dist/
+*.exe
+.DS_Store
