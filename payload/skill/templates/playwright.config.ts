@@ -14,7 +14,7 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/../screens/{arg}{ext}',
   // 拍攝一律不重試：出現 flaky 代表 spec 少了等待，要補等待而不是靠重試。
   retries: 0,
-  outputDir: './test-results',
+  outputDir: process.env.PW_OUTPUT ?? './test-results',
   reporter: [['list'], ['html', { outputFolder: './report', open: 'never' }]],
   use: {
     baseURL: BASE_URL,
@@ -30,7 +30,24 @@ export default defineConfig({
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'device', maxDiffPixels: 20 },
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: SCALE } },
+    {
+      name: 'desktop',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: VIEWPORT,
+        deviceScaleFactor: SCALE,
+        // 平行重拍若出現 GPU / LCD 字型反鋸齒偶發跳動，可取消下方註解鎖定確定性渲染：
+        // launchOptions: {
+        //   args: [
+        //     '--font-render-hinting=none',
+        //     '--disable-lcd-text',
+        //     '--disable-font-subpixel-positioning',
+        //     '--force-color-profile=srgb',
+        //     '--disable-gpu',
+        //   ],
+        // },
+      },
+    },
   ],
   // 讓 Playwright 自己啟動伺服器（已在跑的會沿用）。擇一，取消註解：
   // 開發伺服器：

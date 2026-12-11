@@ -1,15 +1,17 @@
-"""capturing-journeys 的 manifest 工具：登錄依賴、偵測過時、產生清單、找重複、比較差異、標註。
+"""capturing-journeys 的 manifest 工具：驗證、登錄依賴、偵測過時、產生清單、找重複、比較差異、標註。
 
 用法（在工作區根目錄）：
     python .claude/skills/capturing-journeys/scripts/stale.py <子命令> [選項]
 
-子命令：record | check | merge | inventory | dups | backup | compare | annotate
+子命令：validate | record | check | merge | inventory | dups | backup | compare | annotate
 只用 Python 3 標準庫；compare 與 annotate 需要 Pillow（pip install pillow）。
 
 常數：
     IMPORT_EXTS      解析 import 時依序嘗試的副檔名
     SKIP_DIRS        展開相依檔案時略過的資料夾
     MAX_FILE_BYTES   超過此大小的檔案不讀（避免誤把打包產物當原始碼）
+    VALID_KINDS      manifest 合法的 kind 值
+    VALID_STABILITY  manifest 合法的 stability 值
 """
 import argparse
 import datetime
@@ -25,6 +27,8 @@ IMPORT_EXTS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".svelte", ".css", 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt"}
 MAX_FILE_BYTES = 2_000_000
 CODE_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".svelte", ".css", ".scss", ".sass", ".less"}
+VALID_KINDS = {"main", "sub", "extra", "manual", "setup"}
+VALID_STABILITY = {"stable", "volatile"}
 
 IMPORT_RES = [
     # import type / export type 編譯後會消失，不算依賴
@@ -63,6 +67,15 @@ def value_hash(v) -> str:
     return sha(json.dumps(v, ensure_ascii=False, sort_keys=True).encode("utf-8"))
 
 
+def parse_viewport_width(cfg_text: str):
+    """從 playwright.config.ts 讀 VIEWPORT.width，支援單行與多行格式。"""
+    m = re.search(r"VIEWPORT\s*=\s*\{([^}]*)\}", cfg_text, flags=re.S)
+    if not m:
+        return None
+    wm = re.search(r"\bwidth\s*:\s*(\d+)", m.group(1))
+    return int(wm.group(1)) if wm else None
+
+
 class Ctx:
     def __init__(self, a):
         self.root = Path(a.root).resolve()
@@ -86,7 +99,11 @@ class Ctx:
             die(f"manifest.json 不是合法的 JSON：{e}")
         m.setdefault("checkpoints", {})
         m.setdefault("screens", [])
-        self.entries_all = {(self.root / s["entry"]).resolve() for s in m["screens"] if s.get("entry")}
+        self.entries_all = {
+            (self.root / s["entry"]).resolve()
+            for s in m["screens"]
+            if s.get("entry") and (self.root / s["entry"]).is_file()
+        }
         return m
 
     def save_manifest(self, m: dict):
@@ -275,10 +292,62 @@ def by_chapter(screens):
     return groups
 
 
+# -------------------------------------------------------------- validate
+def validate_manifest(c: Ctx, m: dict, facts: dict) -> list:
+    """驗證 manifest schema、entry 檔案存在性與前提來源。回傳 [(sid, msg), ...]。"""
+    errors = []
+    seen_ids = set()
+    for idx, s in enumerate(m.get("screens", [])):
+        sid = s.get("id") or f"screens[{idx}]"
+        if not s.get("id"):
+            errors.append((sid, "缺少必填欄位 id"))
+        elif sid in seen_ids:
+            errors.append((sid, "重複的畫面 id"))
+        else:
+            seen_ids.add(sid)
+
+        kind = s.get("kind", "main")
+        if kind not in VALID_KINDS:
+            errors.append((sid, f"非法 kind: {kind!r}（必須為 {', '.join(sorted(VALID_KINDS))}）"))
+
+        stab = s.get("stability", "stable")
+        if stab not in VALID_STABILITY:
+            errors.append((sid, f"非法 stability: {stab!r}（必須為 stable 或 volatile）"))
+
+        entry = s.get("entry")
+        if kind != "manual" and entry:
+            ep = (c.root / entry).resolve()
+            if not ep.is_file():
+                errors.append((sid, f"entry 不是存在的前端原始檔: {entry!r}（請填原始碼路徑如 src/pages/Login.tsx，不要填 URL 或中文步驟）"))
+
+    errors.extend(lint_needs(m, facts))
+    return errors
+
+
+def cmd_validate(c: Ctx, a):
+    m = c.load_manifest()
+    facts = c.facts()
+    errors = validate_manifest(c, m, facts)
+    if not errors:
+        print(f"manifest 驗證通過（共 {len(m['screens'])} 張圖）。")
+        return
+    print(f"manifest 驗證失敗，發現 {len(errors)} 個問題：", file=sys.stderr)
+    for sid, msg in errors:
+        print(f"  {sid}: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
 # ---------------------------------------------------------------- record
 def cmd_record(c: Ctx, a):
     m = c.load_manifest()
     facts = c.facts()
+    schema_errors = [e for e in validate_manifest(c, m, facts) if not e[1].startswith("前提無來源") and not e[1].startswith("檢查點未宣告")]
+    if schema_errors:
+        print("錯誤：manifest 結構或 entry 路徑有誤，已中止登錄：", file=sys.stderr)
+        for sid, msg in schema_errors:
+            print(f"  {sid}: {msg}", file=sys.stderr)
+        sys.exit(1)
+
     known = {s["id"]: s for s in m["screens"]}
     wanted = set(a.ids.split(",")) if a.ids else None
     n = 0
@@ -294,15 +363,24 @@ def cmd_record(c: Ctx, a):
             continue
         meta = json.loads(meta_f.read_text(encoding="utf-8"))
         stamp = s.get("recordedAt")
-        fresh = stamp is None or meta_f.stat().st_mtime > datetime.datetime.fromisoformat(stamp).timestamp()
-        if wanted is None and not a.chapter and not fresh:
+        fresh_meta = stamp is None or meta_f.stat().st_mtime > datetime.datetime.fromisoformat(stamp).timestamp()
+        new_inputs = c.compute_inputs(s, facts)
+        prev_inputs = s.get("inputs") or {}
+        manifest_changed = (
+            set(prev_inputs.get("files", {}).keys()) != set(new_inputs["files"].keys())
+            or set(prev_inputs.get("facts", {}).keys()) != set(new_inputs["facts"].keys())
+            or (a.refresh_env and prev_inputs.get("env") != new_inputs["env"])
+        )
+        if wanted is None and not a.chapter and not fresh_meta and not manifest_changed:
             continue
         s["textHash"] = meta.get("textHash")
+        if meta.get("viewport"):
+            s["viewport"] = meta["viewport"]
         if meta.get("boxes"):
             s["boxes"] = meta["boxes"]
         else:
             s.pop("boxes", None)
-        s["inputs"] = c.compute_inputs(s, facts)
+        s["inputs"] = new_inputs
         s["recordedAt"] = datetime.datetime.now().isoformat(timespec="seconds")
         if not s.get("entry"):
             print(f"提醒：{sid} 沒有 entry，程式碼變更偵測不到")
@@ -310,7 +388,7 @@ def cmd_record(c: Ctx, a):
     c.save_manifest(m)
     print(f"已登錄 {n} 張圖")
     if n == 0:
-        print("沒有需要登錄的圖：重拍時要帶 --update-snapshots 才會更新 meta；或用 --ids / --chapter 指定")
+        print("沒有需要登錄的圖：重拍時要帶 --update-snapshots 才會更新 meta；或用 --ids / --chapter / --refresh-env 指定")
 
 
 # ----------------------------------------------------------------- check
@@ -319,6 +397,8 @@ def stale_reasons(c: Ctx, s: dict, facts: dict) -> list:
     if not rec:
         return ["尚未登錄（拍完要執行 record）"]
     reasons = []
+    if s.get("entry") and not (c.root / s["entry"]).is_file():
+        reasons.append(f"entry 原始檔不存在: {s['entry']}（請填真實程式碼路徑，不要填 URL）")
     cur_files = c.screen_files(s)
     for p, h in rec.get("files", {}).items():
         if p not in cur_files:
@@ -403,9 +483,9 @@ def cmd_check(c: Ctx, a):
                 if not s.get("entry"):
                     print("    - 沒有 entry，程式碼變更偵測不到")
         print(f"\n共 {len(stale)} 張可能過時。check 是預測，沒列出的圖仍可偶爾整套跑一次把關。")
-    problems = [p for p in lint_needs(m, facts) if not a.chapter or any(p[0] == s["id"] for s in shown)]
+    problems = [p for p in validate_manifest(c, m, facts) if not a.chapter or any(p[0] == s["id"] for s in shown)]
     if problems:
-        print("\n前提檢查：")
+        print("\nSchema 與前提檢查：")
         for sid, msg in problems:
             print(f"  {sid}: {msg}")
     vol = [s["id"] for s in shown if s.get("stability") == "volatile"]
@@ -441,14 +521,14 @@ def cmd_merge(c: Ctx, a):
     print(f"已合併 {len(added)} 張圖：{', '.join(added) or '無'}")
     if skipped:
         print(f"略過 {len(skipped)} 張（id 已在 manifest）：{', '.join(skipped)}")
-    print("合併後請執行 record，並確認草稿沒有重複或衝突的 id。")
+    print("合併後請執行 validate 與 record，並確認草稿沒有重複或衝突的 id。")
 
 
 # ------------------------------------------------------------- inventory
 def cmd_inventory(c: Ctx, a):
     m = c.load_manifest()
     title = m.get("title") or c.root.name
-    out = [f"# 畫面清單 — {title}", "", "由 manifest.json 產生，請勿手動編輯；要改請改 manifest 後重新執行 `stale.py inventory`。", ""]
+    out = [f"# 畫面清單 — {title}", "", "由 manifest.json 產生，請勿手動編輯；要改請改 manifest 後重新執行 `inventory`。", ""]
     extra = 0
     for ch, group in by_chapter(m["screens"]).items():
         name = next((s.get("chapterTitle") for s in group if s.get("chapterTitle")), "")
@@ -523,7 +603,7 @@ def cmd_compare(c: Ctx, a):
     Image, ImageChops, _, _ = _need_pillow()
     before_dir = c.ui / ".before"
     if not before_dir.exists():
-        die("找不到 .before/，重拍前先執行 stale.py backup")
+        die("找不到 .before/，重拍前先執行 backup")
     m = c.load_manifest()
     vol = {s["id"] for s in m["screens"] if s.get("stability") == "volatile"}
     before, after = _pngs(before_dir), _pngs(c.screens)
@@ -573,14 +653,14 @@ def _color_index(key: str) -> int:
 
 def cmd_annotate(c: Ctx, a):
     Image, _, ImageDraw, _ = _need_pillow()
+    from PIL import ImageStat
     m = c.load_manifest()
-    style = {"width": 7, "font": 23, "colors": DEFAULT_COLORS}
+    style = {"width": 9, "font": 36, "margin": 4, "colors": DEFAULT_COLORS}
     sf = c.ui / "annotate.style.json"
     if sf.exists():
         style.update(json.loads(sf.read_text(encoding="utf-8")))
     cfg = (c.ui / "playwright.config.ts").read_text(encoding="utf-8") if (c.ui / "playwright.config.ts").exists() else ""
-    vm = re.search(r"VIEWPORT\s*=\s*\{\s*width:\s*(\d+)", cfg)
-    vw = int(vm.group(1)) if vm else None
+    cfg_vw = parse_viewport_width(cfg)
     wanted = set(a.ids.split(",")) if a.ids else None
     n = 0
     for s in m["screens"]:
@@ -591,22 +671,42 @@ def cmd_annotate(c: Ctx, a):
         if not boxes or not src.exists():
             continue
         img = Image.open(src).convert("RGB")
+        # 優先使用拍攝當下寫入 meta/manifest 的 viewport.width，避免解析 config 失準
+        vw = (s.get("viewport") or {}).get("width") or cfg_vw
         scale = img.width / vw if vw else 1
+        gray = img.convert("L")  # 原圖灰階：用來找標籤底下最空白的位置
         d = ImageDraw.Draw(img)
         font, w = _font(style["font"]), style["width"]
+        gap = style.get("margin", 0) * scale  # 框往外擴，邊線才不會壓到元素裡的字
+        placed = []
         for key in sorted(boxes):
             b = boxes[key]
             col = style["colors"][_color_index(key) % len(style["colors"])]
-            x0, y0 = b["x"] * scale, b["y"] * scale
-            x1, y1 = x0 + b["width"] * scale, y0 + b["height"] * scale
+            x0, y0 = max(0, b["x"] * scale - gap), max(0, b["y"] * scale - gap)
+            x1 = min(img.width - 1, (b["x"] + b["width"]) * scale + gap)
+            y1 = min(img.height - 1, (b["y"] + b["height"]) * scale + gap)
             d.rectangle([x0, y0, x1, y1], outline=col, width=w)
             tb = d.textbbox((0, 0), key, font=font)
             tw, th = tb[2] - tb[0], tb[3] - tb[1]
             pad = 8
             lw, lh = tw + pad * 2, th + pad * 2
-            ly = y0 - lh if y0 - lh >= 0 else y0
-            d.rectangle([x0, ly, x0 + lw, ly + lh], fill=col)
-            d.text((x0 + pad - tb[0], ly + pad - tb[1]), key, fill="white", font=font)
+            # 候選位置依偏好排序，挑底下內容最少（灰階標準差最小）且不疊到其他標籤的那個
+            cands = [(x0, y0 - lh), (x1 - lw, y0 - lh), (x0 - lw, y0), (x1, y0),
+                     (x0, y1), (x1 - lw, y1), (x0, y0)]
+            best = None
+            for i, (lx, ly) in enumerate(cands):
+                if lx < 0 or ly < 0 or lx + lw > img.width or ly + lh > img.height:
+                    continue
+                r = (int(lx), int(ly), int(lx + lw), int(ly + lh))
+                if any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in placed):
+                    continue
+                score = ImageStat.Stat(gray.crop(r)).stddev[0] + i * 2
+                if best is None or score < best[0]:
+                    best = (score, r)
+            r = best[1] if best else (int(x0), int(y0), int(x0 + lw), int(y0 + lh))
+            placed.append(r)
+            d.rectangle(r, fill=col)
+            d.text((r[0] + pad - tb[0], r[1] + pad - tb[1]), key, fill="white", font=font)
         img.save(c.screens / f"{s['id']}.annotated.png")
         n += 1
     print(f"已產生 {n} 張標註圖")
@@ -617,17 +717,19 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["record", "check", "merge", "inventory", "dups", "backup", "compare", "annotate"])
+    ap.add_argument("cmd", choices=["validate", "record", "check", "merge", "inventory", "dups", "backup", "compare", "annotate"])
     ap.add_argument("--ui", default="docs/ui-inventory", help="ui-inventory 資料夾（相對於 --root）")
     ap.add_argument("--root", default=".", help="原始碼根目錄（package.json 所在）")
     ap.add_argument("--alias", action="append", help="路徑別名，例如 @=src（可重複）")
     ap.add_argument("--ids", help="只處理這些 id（逗號分隔）")
     ap.add_argument("--chapter", help="只處理這一章")
+    ap.add_argument("--refresh-env", action="store_true", help="record 時即使 meta 沒重拍，也同步刷新 env 雜湊")
     ap.add_argument("--max-reasons", type=int, default=6, help="check 每張圖最多列幾條原因")
     a = ap.parse_args()
     c = Ctx(a)
-    {"record": cmd_record, "check": cmd_check, "merge": cmd_merge, "inventory": cmd_inventory, "dups": cmd_dups,
-     "backup": cmd_backup, "compare": cmd_compare, "annotate": cmd_annotate}[a.cmd](c, a)
+    {"validate": cmd_validate, "record": cmd_record, "check": cmd_check, "merge": cmd_merge,
+     "inventory": cmd_inventory, "dups": cmd_dups, "backup": cmd_backup, "compare": cmd_compare,
+     "annotate": cmd_annotate}[a.cmd](c, a)
 
 
 if __name__ == "__main__":
