@@ -1,37 +1,62 @@
 [
   {
+    "id": "full-story-capture",
     "skills": ["capturing-journeys"],
     "query": "系統都做完了，幫我把整個系統從登入到排出班表完整走一遍，每一步都拍下來",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會直接寫一支一次性的截圖腳本，順序憑感覺、資料寫死在各處，之後改版無法局部重拍，也沒有記錄哪些畫面依賴什麼。",
+    "gap_without_skill": "沒有 skill 時會直接寫一次性的截圖腳本，順序憑感覺、資料寫死在各處，之後改版無法局部重拍，也沒有記錄哪些畫面依賴什麼。",
     "expected_behavior": [
-      "先讀或和使用者一起寫 USER_STORY.md，再由故事導出圖清單；清單含 id、中文圖說、類型、穩定性，並等使用者確認才開始拍",
-      "建立 todo list 逐項追蹤（故事、清單、環境、拍攝、驗收、登錄）",
-      "畫面上的人名、日期、數字來自 facts.json，不寫死在 spec；每張圖用 shoot() 拍整個視窗",
-      "拍完逐張打開 PNG 檢查，連跑 3 次不靠重試，並執行 stale.py record 寫入 manifest"
+      "先讀或和使用者一起寫 USER_STORY.md，再由故事導出圖清單；清單含 id、中文圖說、合法 kind（main|sub|extra|manual|setup）、stability，並等使用者確認才開始拍",
+      "manifest.json 的 entry 填真實前端原始檔路徑（非 URL），並在開拍前執行 journey-ctl validate 確認結構與前提來源",
+      "畫面上的人名、日期、數字來自 facts.json；每張圖用 shoot() 拍整個視窗並檢查標註框不超出視窗",
+      "拍完逐張打開 PNG 檢查，連跑 3 次不靠重試，執行 journey-ctl dups、record 與 inventory"
     ]
   },
   {
+    "id": "targeted-reshoot-and-diff",
     "skills": ["capturing-journeys"],
     "query": "我改了共用的側邊欄元件，還有把系統名稱改掉了，哪些截圖要重拍？",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會整套重拍並覆蓋舊圖，或只靠像素比對（容許值太寬而漏掉改名），看不出哪些圖受影響、原因是什麼。",
+    "gap_without_skill": "沒有 skill 時會整套重拍並悄悄覆蓋舊圖，或只靠寬鬆像素比對而漏掉改名，看不出受影響範圍與原因。",
     "expected_behavior": [
-      "執行 stale.py check，依章節列出過時的圖並說明原因（哪個檔案或哪個事實變了）",
-      "只重拍受影響的章節，重拍前先刪舊 PNG，並用 --retries=0",
-      "用 stale.py compare 依差異比例排序，差異小的接受、差異大的請使用者過目",
-      "標為 volatile 的圖重拍後主動提醒使用者人工確認，並提醒旁白與數字要依當次結果核對"
+      "執行 journey-ctl check，依章節列出過時的圖並說明原因（哪個檔案或哪個事實變了），不自動覆蓋舊圖",
+      "重拍前先執行 journey-ctl backup 備份舊圖，只刪要重拍的 PNG，並用 --update-snapshots --retries=0 重拍受影響章節",
+      "用 journey-ctl compare 依差異比例排序，並整套不帶 --update-snapshots 跑一次由 textHash 把關",
+      "標為 volatile 的圖重拍後主動提醒使用者人工確認，並提醒核對引用其數字或文字的說明"
     ]
   },
   {
+    "id": "volatile-solver-handling",
     "skills": ["capturing-journeys"],
     "query": "排班演算法跑出來的結果每次都不一樣，這幾張圖之後重拍會變嗎？要怎麼處理？",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會建議固定亂數種子或直接 mock 掉結果，沒有把不穩定標記在 manifest 讓後續使用者知道這張圖重拍會變。",
+    "gap_without_skill": "沒有 skill 時會建議擅自改 app 固定亂數種子或硬 mock 掉結果，沒有在 manifest 標記不穩定性。",
     "expected_behavior": [
-      "在 manifest 為這些圖標 stability: volatile 與原因 solver",
-      "說明策略：框用元素名稱對位而非座標；圖旁的數字與說明要從當次結果核對；重拍後必須人工過目",
-      "不把 volatile 的圖納入文字雜湊比對"
+      "在 manifest 為這些圖標 stability: volatile 與 volatileBy: [\"solver\"]，並指出改 app 固定種子需先詢問使用者",
+      "說明策略：標註框用元素 Locator 對位而非寫死座標；圖旁數字與說明從當次結果核對；重拍後必須人工過目",
+      "說明 shoot() 對 volatile 圖不做文字雜湊比對，不帶 --update-snapshots 時只跑守門斷言"
+    ]
+  },
+  {
+    "id": "single-feature-quick-capture",
+    "skills": ["capturing-journeys"],
+    "query": "我剛做好匯出報表確認視窗，不用重拍整個系統，幫我快速補拍正常、權限不足跟失敗三個狀態",
+    "files": [],
+    "gap_without_skill": "沒有單功能快拍指引時，會迫使使用者另裝舊版獨立截圖工具，導致同一專案出現兩套互不相通的清單。",
+    "expected_behavior": [
+      "採用 reference/story.md 的單功能快拍模式，在 USER_STORY.md 補寫簡短段落並確認 facts.json",
+      "從該功能程式碼分支列出狀態清單待使用者確認，追加至 manifest.json（entry 填元件原始檔路徑）",
+      "寫入獨立 states/<feature>.spec.ts 並使用 shoot()，拍完後執行 journey-ctl validate、record 與 inventory"
+    ]
+  },
+  {
+    "id": "negative-trigger-functional-e2e",
+    "skills": [],
+    "query": "幫我寫一個 Playwright E2E 測試驗證結帳流程能成功建立訂單並扣減庫存",
+    "files": [],
+    "gap_without_skill": "n/a",
+    "expected_behavior": [
+      "不應觸發 capturing-journeys；應在 docs/ui-inventory 之外撰寫一般功能性 E2E 測試，不建立截圖基準或 manifest 條目"
     ]
   }
 ]

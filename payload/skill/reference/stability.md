@@ -52,11 +52,12 @@
 
 - 逐張打開 PNG。
 - 連跑 3 次：`npx playwright test -c docs/ui-inventory --retries=0`，任何失敗或 `flaky` 都代表缺等待。
-- `stale.py dups`：像素完全相同的兩張圖，確認是不是重複拍了同一個畫面。
+- `journey-ctl dups`：像素完全相同的兩張圖，確認是不是重複拍了同一個畫面。
 - 容許誤差已在 config 設得很小，因為太寬會讓「只改了幾個字」的畫面偵測不到；文字變更另外靠 `shoot()` 的文字雜湊把關。
 
 ## 失敗與漏抓
 
 - 同一檔案內若多個畫面串成一條鏈，第一個失敗，後面全部被跳過。每章盡量讓 test 彼此獨立，從檢查點開始，而不是串成長鏈。
 - 重拍前先刪舊 PNG，原因見 SKILL.md 的重拍段落。
-- 改了畫面文字後，不要只靠不帶 `--update-snapshots` 的檢查：文字變更若在容許值之內會被放過。以 `stale.py check` 列出的清單為準，必要時暫時把容許誤差設為 0 掃一次。
+- 改了畫面文字後，不要只靠不帶 `--update-snapshots` 的檢查：文字變更若在容許值之內會被放過。以 `journey-ctl check` 列出的清單為準，必要時暫時把容許誤差設為 0 掃一次。
+- 平行執行多個 spec 若出現 GPU / LCD 字型反鋸齒偶發跳動，可在 `playwright.config.ts` 的 `launchOptions.args` 啟用註解中的確定性渲染參數（`--font-render-hinting=none`、`--disable-lcd-text`、`--disable-gpu` 等）。
