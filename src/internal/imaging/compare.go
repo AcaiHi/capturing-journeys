@@ -54,6 +54,17 @@ func DiffPixelRatio(a, b image.Image) (float64, bool) {
 	if w == 0 || h == 0 {
 		return 0, true
 	}
+	// Fast zero-allocation paths for common decoded PNG formats (*image.RGBA / *image.NRGBA).
+	if ra, ok := a.(*image.RGBA); ok {
+		if rb, ok := b.(*image.RGBA); ok {
+			return diffPixRGBA(ra.Pix, ra.Stride, ba, rb.Pix, rb.Stride, bb, w, h), true
+		}
+	}
+	if na, ok := a.(*image.NRGBA); ok {
+		if nb, ok := b.(*image.NRGBA); ok {
+			return diffPixRGBA(na.Pix, na.Stride, ba, nb.Pix, nb.Stride, bb, w, h), true
+		}
+	}
 	changed := 0
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
@@ -65,6 +76,21 @@ func DiffPixelRatio(a, b image.Image) (float64, bool) {
 		}
 	}
 	return float64(changed) / float64(w*h), true
+}
+
+func diffPixRGBA(pa []uint8, sa int, ba image.Rectangle, pb []uint8, sb int, bb image.Rectangle, w, h int) float64 {
+	changed := 0
+	for y := 0; y < h; y++ {
+		oa := y*sa + (ba.Min.X-ba.Min.X)*4
+		ob := y*sb + (bb.Min.X-bb.Min.X)*4
+		for x := 0; x < w; x++ {
+			ia, ib := oa+x*4, ob+x*4
+			if pa[ia] != pb[ib] || pa[ia+1] != pb[ib+1] || pa[ia+2] != pb[ib+2] {
+				changed++
+			}
+		}
+	}
+	return float64(changed) / float64(w*h)
 }
 
 // Compare compares PNGs in .before/ with current screens/ and prints rows sorted by diff ratio descending.

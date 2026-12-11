@@ -324,20 +324,43 @@ func checkGitignore(ws, link string, logf func(string, ...any)) {
 	if root == "" {
 		return
 	}
-	probe := filepath.Join(link, "SKILL.md")
-	cmd := exec.Command("git", "check-ignore", "-q", probe)
-	cmd.Dir = ws
-	err := cmd.Run()
-	if err == nil {
+	relPath, err := filepath.Rel(root, link)
+	if err != nil {
+		logf("提醒  無法用 git 確認連結是否被忽略，請自行檢查 .gitignore")
+		return
+	}
+	relPosix := filepath.ToSlash(relPath)
+
+	runCheck := func(target string) (int, error) {
+		cmd := exec.Command("git", "check-ignore", "-q", target)
+		cmd.Dir = root
+		err := cmd.Run()
+		if err == nil {
+			return 0, nil
+		}
+		if exitErr, ok := err.(*exec.ExitError); ok {
+			return exitErr.ExitCode(), nil
+		}
+		return -1, err
+	}
+
+	// First probe the link path itself (safe for POSIX symlinks and Windows junctions).
+	code, runErr := runCheck(relPosix)
+	if runErr == nil && code == 0 {
 		logf("ok    連結已被 .gitignore 排除")
 		return
 	}
-	if exitErr, ok := err.(*exec.ExitError); ok && exitErr.ExitCode() == 1 {
-		rel, relErr := filepath.Rel(root, link)
-		if relErr == nil {
-			logf("警告  連結尚未被 git 忽略；Windows 上 git 會把連結指向的內容一起 commit。請在 .gitignore 加入：%s/", filepath.ToSlash(rel))
+	// On Windows junctions (or real dirs), a trailing-slash .gitignore entry ("dir/")
+	// matches children inside the junction even when the bare path returns 1.
+	if runErr == nil && code == 1 && os.PathSeparator == '\\' {
+		if c2, e2 := runCheck(relPosix + "/SKILL.md"); e2 == nil && c2 == 0 {
+			logf("ok    連結已被 .gitignore 排除")
 			return
 		}
+	}
+	if runErr == nil && code == 1 {
+		logf("警告  連結尚未被 git 忽略；Windows 上 git 會把連結指向的內容一起 commit。請在 .gitignore 加入：%s", relPosix)
+		return
 	}
 	logf("提醒  無法用 git 確認連結是否被忽略，請自行檢查 .gitignore")
 }
