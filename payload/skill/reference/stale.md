@@ -47,7 +47,7 @@
 | `stability`、`volatileBy` | 你 | 見 [stability.md](stability.md) |
 | `checkpoint` | 你 | 這章從哪個檢查點開始 |
 | `needs`、`makes` | 你 | 需要的 / 產生的事實；`needs` 可為 `facts.json` 的 key、檢查點 `provides` 的項目，或前面某張圖的 `makes` |
-| `entry` | 你 | 這張圖所屬頁面的入口檔（例如 `src/pages/Schedule.tsx`），用來展開相依檔案 |
+| `entry` | 你 | 這張圖所屬頁面的**前端原始碼入口檔路徑**（例如 `src/pages/Schedule.tsx`，不可填 URL 或中文操作步驟），用來展開相依檔案；`validate` / `record` 會檢查檔案是否真實存在 |
 | `chain` | 你 | 同一個值的圖只能整條重拍（真實系統沒有快照可還原時使用）；其中一張過時，整條都會被列出 |
 | `derivedFrom` | 你 | 這張圖的說明引用了哪些圖的結果（id 陣列）；來源圖過時時，這張也會被列出，提醒重新核對說明 |
 | `story` | 你 | 對應 USER_STORY 哪一段（章節標題或錨點） |
@@ -83,8 +83,9 @@
 
 | 子命令 | 作用 |
 |---|---|
-| `record` | 拍完後執行：合併 `screens/*.meta.json`，重算 `inputs`，寫入 manifest |
-| `check` | 比對目前雜湊與記錄，依章節列出過時的圖與原因；同時核對 `needs` 有沒有來源 |
+| `validate` | 嚴格檢查 manifest schema（`id` 唯一、`kind` 與 `stability` 合法值、`entry` 為真實存在的原始檔、`needs` 來源完整） |
+| `record` | 拍完後執行：驗證 schema、合併 `screens/*.meta.json`，重算 `inputs`（manifest 的 `entry`/`needs` 變動時也會重算；加 `--refresh-env` 可同步刷新全體 `env` 雜湊） |
+| `check` | 比對目前雜湊與記錄，依章節列出過時的圖與原因；同時執行 schema 與 `needs` 來源檢查 |
 | `merge` | 把 `docs/ui-inventory/_parts/*.manifest.json`（子代理各自寫的草稿）合併進 manifest：id 已存在的略過，新的依章號排序；合併後再 `record` |
 | `inventory` | 由 manifest 產生 `inventory.md` |
 | `dups` | 找出像素完全相同的 PNG |
