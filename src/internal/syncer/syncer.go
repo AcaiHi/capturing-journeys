@@ -48,7 +48,7 @@ var (
 type Options struct {
 	Workspace string
 	Payload   string
-	TargetDir string // relative skills dir inside workspace, default ".claude/skills"
+	TargetDir string // relative skills dir inside workspace, default ".claude/skills" // skill-lint:allow:no-hardcoded-engine-dir
 	Out       io.Writer
 }
 
@@ -149,7 +149,7 @@ func Run(opts Options) error {
 	}
 	targetRel := opts.TargetDir
 	if targetRel == "" {
-		targetRel = filepath.Join(".claude", "skills")
+		targetRel = filepath.Join(".claude", "skills") // skill-lint:allow:no-hardcoded-engine-dir
 	}
 
 	pkg := readPkg(ws)

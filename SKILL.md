@@ -13,28 +13,19 @@ description: >
 
 `capturing-journeys` 的本體放在 `payload/skill/`（刻意不是全域 skill 目錄，所以不會在沒有選用它的專案裡被觸發）。每個工作區用目錄連結指向它，並各自擁有 `docs/ui-inventory/`。
 
-## 執行檔位置（`journey-ctl`）
+## 執行指令（透過 `PATH` 呼叫 `journey-ctl`）
 
-工具為零依賴原生 Go 單檔執行檔（取代舊版 Python `build.py` 與 `stale.py`，不再需要 Python 或 Pillow）：
-
-- **PowerShell (Windows)**：`$EXE = "$HOME\.agents-hub\skills\capturing-journeys-build\bin\journey-ctl.exe"`（若未安裝 `.agents-hub`，改用 `"$HOME\.claude\skills\capturing-journeys-build\bin\journey-ctl.exe"`）
-- **Bash / macOS / Linux**：`EXE="$HOME/.claude/skills/capturing-journeys-build/bin/journey-ctl"`
-
-若本機尚無編譯檔，於本技能 `src/` 目錄執行：
-
-```bash
-go build -ldflags "-s -w" -o ../bin/journey-ctl ./cmd/journey-ctl   # Windows 改為 ../bin/journey-ctl.exe
-```
+工具為零依賴原生 Go 單檔執行檔（取代舊版 Python `build.py` 與 `stale.py`，不再需要 Python 或 Pillow）。以下假設 `journey-ctl` 已安裝於 `PATH`；未安裝請見 README。
 
 ## `sync`
 
 在**前端專案根目錄**（`package.json` 所在）執行，並把輸出轉述給使用者：
 
-```powershell
-& $EXE sync --workspace .
+```bash
+journey-ctl sync --workspace .
 ```
 
-需要安裝到其他 Agent 的 skills 目錄（例如 Antigravity）時，加上 `--target .gemini/skills`。
+若 `journey-ctl` 安裝於獨立的 `PATH` 目錄且找不到 `payload/skill`，加上 `--payload <本技能目錄>/payload/skill`。需要安裝到其他 Agent 的 skills 目錄（例如 Antigravity）時，加上 `--target .gemini/skills`。
 
 可重複執行，既有檔案不覆蓋，只刷新規則區塊。它會：
 
