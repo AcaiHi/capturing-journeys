@@ -116,7 +116,7 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	workspace := fs.String("workspace", ".", "目標前端工作區根目錄")
 	payload := fs.String("payload", "", "capturing-journeys payload/skill 路徑（預設自動偵測）")
-	target := fs.String("target", ".claude/skills", "工作區內的 skills 相對路徑（例如 .claude/skills 或 .gemini/skills）")
+	target := fs.String("target", ".claude/skills", "工作區內的 skills 相對路徑（例如 .claude/skills 或 .gemini/skills）") // skill-lint:allow:no-hardcoded-engine-dir
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
@@ -166,11 +166,9 @@ func detectPayloadDir() string {
 }
 
 func printUsage(w io.Writer) {
-	fmt.Fprintln(w, `journey-ctl — capturing-journeys 跨平台單檔 CLI（零 Python / Pillow 依賴）
-
-用法：
-  journey-ctl sync [--workspace DIR] [--target .claude/skills] [--payload DIR]
-  journey-ctl <validate|record|check|merge|inventory|dups|backup|compare|annotate> [選項]
+	fmt.Fprintln(w, "journey-ctl — capturing-journeys 跨平台單檔 CLI（零 Python / Pillow 依賴）\n\n用法：\n"+
+		"  journey-ctl sync [--workspace DIR] [--target .claude/skills] [--payload DIR]\n"+ // skill-lint:allow:no-hardcoded-engine-dir
+		`  journey-ctl <validate|record|check|merge|inventory|dups|backup|compare|annotate> [選項]
   journey-ctl --version
 
 常用選項：

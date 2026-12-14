@@ -2,6 +2,16 @@
 
 All notable changes to `capturing-journeys` (and its first-generation predecessor `capturing-screens`) are documented in this file.
 
+## [v2.0.1] - 2026-12-14
+
+### Portable `PATH` Contract & Skill CI Hygiene — Issue #9
+
+- Adopted `AcaiHi/skill-ci/.github/workflows/skill-hygiene.yml@v1` as a dedicated `hygiene` job in `.github/workflows/ci.yml`.
+- Replaced machine-specific executable path boilerplate (hardcoded skill install directories and shell path variables) in `SKILL.md`, `payload/skill/SKILL.md`, `payload/skill/templates/agent-block.md`, `README.md`, and `README.en.md` with direct `PATH` invocations (`journey-ctl ...`) and standard `go install` / `PATH` installation instructions.
+- Explicitly annotated legitimate default `--target .claude/skills` adapter lines in `src/internal/cli/cli.go` and `src/internal/syncer/syncer.go` with `skill-lint:allow:no-hardcoded-engine-dir`.
+
+---
+
 ## [v2.0.0] - 2026-12-11
 
 ### Go Single-Binary Core Refactor (`journey-ctl`) — Issue #3 / PR #4, Issue #5 / PR #6, Issue #7 / PR #8

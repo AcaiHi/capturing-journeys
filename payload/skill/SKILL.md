@@ -23,12 +23,9 @@ docs/ui-inventory/
 └─ screens/<id>.png         截圖（另有 <id>.meta.json、<id>.annotated.png）
 ```
 
-## 工具路徑（零 Python / Pillow 依賴）
+## 工具契約（零 Python / Pillow 依賴）
 
-所有指令皆在前端工作區根目錄執行，Playwright 一律加 `-c docs/ui-inventory`：
-
-- **PowerShell (Windows)**：`$JCTL = "$HOME\.agents-hub\skills\capturing-journeys-build\bin\journey-ctl.exe"`（未用 `.agents-hub` 則改用 `"$HOME\.claude\skills\capturing-journeys-build\bin\journey-ctl.exe"`）
-- **Bash / macOS / Linux**：`JCTL="$HOME/.claude/skills/capturing-journeys-build/bin/journey-ctl"`
+所有指令皆在前端工作區根目錄執行，Playwright 一律加 `-c docs/ui-inventory`。以下假設 `journey-ctl` 已安裝於 `PATH`；未安裝請見 README。
 
 目錄：[拍攝](#拍攝複製這份-todo-清單並逐項勾選) · [重拍](#重拍複製這份-todo-清單) · [何時問使用者](#要停下來問使用者的時機) · [發現 app 問題](#發現-app-問題) · [注意事項](#注意事項) · [更多](#更多)
 

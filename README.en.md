@@ -109,29 +109,27 @@ Append a short story paragraph and feature spec, then validate and record into t
 
 ## CLI Reference
 
-You can run `journey-ctl` directly from the terminal without an agent:
+You can run `journey-ctl` directly from the terminal without an agent (assuming `journey-ctl` is installed on `PATH`):
 
 ```bash
-JCTL=~/.claude/skills/capturing-journeys-build/bin/journey-ctl   # add .exe on Windows
-
 # 1. Link skill and scaffold docs/ui-inventory/ (supports --target .gemini/skills)
-$JCTL sync --workspace .
+journey-ctl sync --workspace .
 
 # 2. Validate manifest schema, real entry paths, and prerequisites
-$JCTL validate
+journey-ctl validate
 
 # 3. Record dependency hashes and marker boxes (--refresh-env refreshes all env hashes)
-$JCTL record
+journey-ctl record
 
 # 4. Staleness detection, backup, pixel diff, smart annotation, and housekeeping
-$JCTL check
-$JCTL backup
-$JCTL compare
-$JCTL annotate
-$JCTL inventory
-$JCTL dups
-$JCTL merge      # merge subagent _parts/*.manifest.json drafts
-$JCTL --version
+journey-ctl check
+journey-ctl backup
+journey-ctl compare
+journey-ctl annotate
+journey-ctl inventory
+journey-ctl dups
+journey-ctl merge      # merge subagent _parts/*.manifest.json drafts
+journey-ctl --version
 ```
 
 ---
@@ -180,25 +178,27 @@ capturing-journeys/
 
 ## Installation
 
-Requires **Node.js** (for `@playwright/test` in your frontend workspace) and the **`journey-ctl`** binary (download from Releases or build with Go 1.24).
+Requires **Node.js** (for `@playwright/test` in your frontend workspace) and the **`journey-ctl`** binary on `PATH` (download from Releases or install with Go 1.24).
 
-1. **Clone into your skills directory** (recommended folder name: `capturing-journeys-build`):
+1. **Clone into your skills directory**:
 
    ```bash
    git clone https://github.com/AcaiHi/capturing-journeys.git ~/.claude/skills/capturing-journeys-build
    ```
 
-2. **Install `journey-ctl`**: Download your platform binary from [GitHub Releases](https://github.com/AcaiHi/capturing-journeys/releases) into `bin/`, or compile from source:
+2. **Install `journey-ctl` onto `PATH`**: Download your platform binary from [GitHub Releases](https://github.com/AcaiHi/capturing-journeys/releases), rename it to `journey-ctl` (`journey-ctl.exe` on Windows), and place it in a directory on `PATH` (e.g., `~/.local/bin`, `/usr/local/bin`), or install from source into `$GOPATH/bin`:
 
    ```bash
    cd ~/.claude/skills/capturing-journeys-build/src
-   go build -ldflags "-s -w" -o ../bin/journey-ctl ./cmd/journey-ctl   # use ../bin/journey-ctl.exe on Windows
+   go install -ldflags "-s -w" ./cmd/journey-ctl
    ```
 
 3. **Sync into a frontend workspace** (run at the `package.json` root, or ask your agent to install `capturing-journeys`):
 
    ```bash
-   ~/.claude/skills/capturing-journeys-build/bin/journey-ctl sync --workspace .
+   journey-ctl sync --workspace . --payload ~/.claude/skills/capturing-journeys-build/payload/skill
    ```
+
+   (If `journey-ctl` lives in `<repo>/bin/` on `PATH`, `--payload` is auto-detected.)
 
 4. Review `baseURL`, `locale`, and `timezoneId` in `docs/ui-inventory/playwright.config.ts`, install `@playwright/test` if missing, and **start a new session** so the linked skill loads.

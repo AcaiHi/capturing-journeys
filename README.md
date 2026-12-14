@@ -109,29 +109,27 @@ Agent 會先陪你定好 `USER_STORY.md`、`facts.json` 與圖清單，確認後
 
 ## 進階：自己跑 CLI
 
-不透過 Agent 也能直接在終端機獨立操作 `journey-ctl`：
+不透過 Agent 也能直接在終端機獨立操作 `journey-ctl`（假設已安裝於 `PATH`）：
 
 ```bash
-JCTL=~/.claude/skills/capturing-journeys-build/bin/journey-ctl   # Windows 加上 .exe
-
 # 1. 安裝到前端專案根目錄（支援 --target .gemini/skills）
-$JCTL sync --workspace .
+journey-ctl sync --workspace .
 
 # 2. 驗證 manifest.json 結構、entry 真實檔案與前提來源
-$JCTL validate
+journey-ctl validate
 
 # 3. 拍完後登錄依賴雜湊與標註框（加 --refresh-env 同步刷新全體 env）
-$JCTL record
+journey-ctl record
 
 # 4. 改版後偵測哪些圖過時、備份、比較與智慧標註
-$JCTL check
-$JCTL backup
-$JCTL compare
-$JCTL annotate
-$JCTL inventory
-$JCTL dups
-$JCTL merge      # 合併子代理 _parts/*.manifest.json
-$JCTL --version
+journey-ctl check
+journey-ctl backup
+journey-ctl compare
+journey-ctl annotate
+journey-ctl inventory
+journey-ctl dups
+journey-ctl merge      # 合併子代理 _parts/*.manifest.json
+journey-ctl --version
 ```
 
 ---
@@ -183,25 +181,27 @@ capturing-journeys/
 
 ## 安裝
 
-只需要 **Node.js**（前端專案用 Playwright）與預編譯好的 **`journey-ctl`**（或安裝 Go 1.24 自行編譯）。
+只需要 **Node.js**（前端專案用 Playwright）與預編譯好的 **`journey-ctl`**（或安裝 Go 1.24 自行安裝至 `PATH`）。
 
-1. **取得本套件**（下載至你的 Agent skills 目錄，資料夾建議命名為 `capturing-journeys-build`）：
+1. **取得本套件**（下載至你的 Agent skills 目錄）：
 
    ```bash
    git clone https://github.com/AcaiHi/capturing-journeys.git ~/.claude/skills/capturing-journeys-build
    ```
 
-2. **取得 `journey-ctl` 執行檔**：從 [GitHub Releases](https://github.com/AcaiHi/capturing-journeys/releases) 下載對應作業系統的執行檔放入 `bin/`（Windows 為 `bin/journey-ctl.exe`，macOS/Linux 為 `bin/journey-ctl`），或直接從原始碼編譯：
+2. **將 `journey-ctl` 放進 `PATH`**：從 [GitHub Releases](https://github.com/AcaiHi/capturing-journeys/releases) 下載對應作業系統的執行檔，重新命名為 `journey-ctl`（Windows 為 `journey-ctl.exe`）並放入系統 `PATH` 目錄（如 `~/.local/bin`、`/usr/local/bin`）；或從原始碼直接安裝至 `$GOPATH/bin`：
 
    ```bash
    cd ~/.claude/skills/capturing-journeys-build/src
-   go build -ldflags "-s -w" -o ../bin/journey-ctl ./cmd/journey-ctl   # Windows 改為 ../bin/journey-ctl.exe
+   go install -ldflags "-s -w" ./cmd/journey-ctl
    ```
 
 3. **裝進你的前端專案**（於專案根目錄執行，或直接跟 Agent 說「把 capturing-journeys 裝進這個專案」）：
 
    ```bash
-   ~/.claude/skills/capturing-journeys-build/bin/journey-ctl sync --workspace .
+   journey-ctl sync --workspace . --payload ~/.claude/skills/capturing-journeys-build/payload/skill
    ```
+
+   （若將 `journey-ctl` 放於本套件的 `bin/` 並加入 `PATH`，`--payload` 會自動偵測而無須手動指定。）
 
 4. 確認 `docs/ui-inventory/playwright.config.ts` 的 `baseURL`、`locale` 與 `timezoneId`，若缺 Playwright 則執行 `npm i -D @playwright/test`，然後**開一個新的 session** 即可開始使用。
